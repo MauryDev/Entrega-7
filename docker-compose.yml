@@ -1,0 +1,18 @@
+services:
+  serverapi:
+    image: ${DOCKER_REGISTRY-}serverapi
+    build:
+      context: .
+      dockerfile: ServerAPI/Dockerfile
+    ports:
+        - "8080:8080"
+  frontend:
+    image: ${DOCKER_REGISTRY-}frontend
+    build:
+        context: .
+        dockerfile: FrontEnd/Dockerfile
+    ports:
+        - "80:80"
+    depends_on:
+        - serverapi
+

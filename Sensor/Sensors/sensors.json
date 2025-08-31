@@ -1,0 +1,14 @@
+[
+  {
+    "SensorType": "Temperatura",
+    "Name": "temperatura1"
+  },
+  {
+    "SensorType": "Umidade",
+    "Name":  "umidade1"
+  },
+  {
+    "SensorType": "Gas",
+    "Name": "gas1"
+  }
+]

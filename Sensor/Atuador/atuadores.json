@@ -1,0 +1,14 @@
+[
+  {
+    "AtuadorType": "Aquecedor",
+    "Name": "aquecedor1"
+  },
+  {
+    "AtuadorType": "Refrigerador",
+    "Name": "refrigerador1"
+  },
+  {
+    "AtuadorType": "Alarme",
+    "Name": "alarme1"
+  }
+]

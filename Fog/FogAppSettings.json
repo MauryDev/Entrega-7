@@ -1,0 +1,18 @@
+{
+  "CoAP": {
+    "Key": "AKSAFA9SFAIGAO9O2UOQQJJKAK9F381K",
+    "IV": "A294929AKSA924IA",
+    "Host": "localhost",
+    "Port":  5368
+  },
+  "MQTT": {
+    "TlsPort": 8883,
+    "CertificateFile": "certificate.pfx",
+    "CertificatePassword": "",
+    "Users": {
+      "Maury": "Admin123"
+
+    }
+  }
+
+}

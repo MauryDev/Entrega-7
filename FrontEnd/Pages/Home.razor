@@ -1,0 +1,117 @@
+﻿@page "/"
+@inject HttpClient httpClient
+@using System.Timers;
+
+<PageTitle>Home</PageTitle>
+
+<h1>Dashboard View</h1>
+
+
+@if (string.IsNullOrEmpty(AuthValue))
+{
+	<MudInputString @bind-Value="Nome" />
+	<MudInput InputType="InputType.Password" @bind-Value="Password" />
+	<MudButton @OnClick="OnLogin">Login</MudButton>
+} else
+{
+
+	@foreach (var sensorData in SensorDatas)
+	{
+		<div>
+			<MudText><b>@sensorData.Key</b></MudText>
+
+			@foreach (var sensor in sensorData.Value)
+			{
+				<MudText>@sensor.Key : @sensor.Value.value</MudText>
+			}
+		</div>
+	}
+	@foreach (var atuadorData in AtuadorDatas)
+	{
+		<div>
+			<MudText><b>@atuadorData.Key</b></MudText>
+			@foreach (var atuador in atuadorData.Value)
+			{
+				<MudText>@atuador.Key : @atuador.Value.value</MudText>
+			}
+		</div>
+	}
+	@foreach (var alertaData in AlertasData)
+	{
+		<div>
+			<MudText><b>@alertaData.Key</b></MudText>
+			@foreach (var alerta in alertaData.Value)
+			{
+				<MudText>@alerta.name - @alerta.message</MudText>
+			}
+		</div>
+	}
+}
+
+
+
+@code {
+	public string AuthValue = string.Empty;
+	public string Nome { get; set; }
+	public string Password { get; set; }
+	Dictionary<string, Dictionary<string, Entrega7.Shared.SensorData>> SensorDatas = new();
+	Dictionary<string, Dictionary<string, Entrega7.Shared.AtuadorData>> AtuadorDatas = new();
+	Dictionary<string, List<Entrega7.Shared.AlertaData>> AlertasData = new();
+
+	private Timer _timer;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await base.OnInitializedAsync();
+		_timer = new Timer(10000);
+		_timer.Stop();
+		_timer.Elapsed += async (sender, e) => await OnData();
+	}
+	async Task OnLogin(MouseEventArgs args)
+	{
+		var resultado = await httpClient.PostAsync("http://localhost:8080/api/Auth/login", JsonContent.Create(new View.LoginData(Nome, Password)));
+		if (resultado.IsSuccessStatusCode)
+		{
+			var response = await resultado.Content.ReadFromJsonAsync<View.Token>();
+			AuthValue = response.token;
+
+		}
+	}
+	async Task OnData()
+	{
+		var value1 = await GetDataAsync<Dictionary<string, Dictionary<string, Entrega7.Shared.SensorData>>>("http://localhost:8080/api/Estufa/Sensores/All");
+		if (value1 != null)
+		{
+			SensorDatas = value1;
+
+		}
+		var value2 = await GetDataAsync<Dictionary<string, Dictionary<string, Entrega7.Shared.AtuadorData>>>("http://localhost:8080/api/Atuadores/Sensores/All");
+		if (value2 != null)
+		{
+			AtuadorDatas = value2;
+
+		}
+
+		var value3 = await GetDataAsync<Dictionary<string, List<Entrega7.Shared.AlertaData>>>("http://localhost:8080/api/Atuadores/Alertas/All");
+		if (value3 != null)
+		{
+			AlertasData = value3;
+
+		}
+		
+	}
+
+	private async Task<T?> GetDataAsync<T>(string url) where T : class
+	{
+		var request = new HttpRequestMessage(HttpMethod.Get, url);
+		request.Headers.Add("Authorization", $"Bearer {AuthValue}");
+
+		var response = await httpClient.SendAsync(request);
+		if (response.IsSuccessStatusCode)
+		{
+			return await response.Content.ReadFromJsonAsync<T>();
+		}
+		return null;
+	}
+
+}
